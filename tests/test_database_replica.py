@@ -1,6 +1,6 @@
 import time
 import unittest
-from unittest.mock import patch
+from unittest.mock import MagicMock, PropertyMock, patch
 
 import flask
 
@@ -98,6 +98,24 @@ class PostgresReplicaTestCase(unittest.TestCase):
             self.assertFalse(db._use_replica())
             self.assertIs(db.get_db(readonly=True), db.get_db())
             self.assertNotIn('db_ro', flask.g)
+
+    def test_gtg_probe_is_cached_between_calls(self):
+        # frequent readiness probes must not open a replica connection each time
+        real_connect_ro = type(db).connect_ro
+        with patch.object(type(db), 'connect_ro', autospec=True, side_effect=real_connect_ro) as probe:
+            self.assertTrue(db.is_replica_alive)
+            self.assertTrue(db.is_replica_alive)
+            self.assertEqual(probe.call_count, 1)
+
+            db._replica_alive_until = time.monotonic() - 1   # simulate the TTL elapsing
+            self.assertTrue(db.is_replica_alive)
+            self.assertEqual(probe.call_count, 2)
+
+    def test_breaker_trip_invalidates_the_cached_probe(self):
+        self.assertTrue(db.is_replica_alive)
+        db._trip_replica_breaker()
+        self.assertFalse(db.is_replica_alive)
+        db._replica_down_until = 0.0
 
     def test_read_helper_uses_replica_under_get(self):
         with self.app.test_request_context('/alerts', method='GET'):
@@ -372,7 +390,7 @@ class AuthReadsPinnedToPrimaryTestCase(unittest.TestCase):
     """
 
     AUTH_READS = ('get_key', 'get_scopes_by_match', 'get_customers_by_match',
-                  'get_user_by_username')
+                  'get_user_by_username', 'get_groups_by_user')
 
     def setUp(self):
         self.app = create_app({'TESTING': True})
@@ -400,6 +418,8 @@ class AuthReadsPinnedToPrimaryTestCase(unittest.TestCase):
             'get_scopes_by_match': lambda: db.get_scopes_by_match('nobody', matches=['nobody']),
             'get_customers_by_match': lambda: db.get_customers_by_match('nobody', matches=['nobody']),
             'get_user_by_username': lambda: db.get_user_by_username('nobody'),
+            # list() forces the Mongo cursor; on Postgres the rows are already fetched
+            'get_groups_by_user': lambda: list(db.get_groups_by_user('nobody')),
         }[name]()
 
     def test_auth_reads_never_touch_the_replica(self):
@@ -459,6 +479,31 @@ class MongoReplicaTestCase(unittest.TestCase):
         with app.test_request_context('/alerts', method='GET'):
             self.assertFalse(db._use_replica())
             self.assertNotIn('db_ro', flask.g)
+
+    def _topology_check_with(self, hello):
+        fake_app = MagicMock()
+        fake_client = MagicMock()
+        fake_client.admin.command.return_value = hello
+        with patch.object(type(db), 'client', new_callable=PropertyMock, return_value=fake_client):
+            db._check_read_preference_topology(fake_app)
+        return fake_app.logger.warning
+
+    def test_standalone_server_warns_at_startup(self):
+        warning = self._topology_check_with({'isWritablePrimary': True})
+        warning.assert_called_once()
+        self.assertIn('standalone', warning.call_args[0][0])
+
+    def test_replica_set_does_not_warn(self):
+        warning = self._topology_check_with({'isWritablePrimary': True, 'setName': 'rs0'})
+        warning.assert_not_called()
+
+    def test_mongos_does_not_warn_and_does_not_report_replica_down(self):
+        warning = self._topology_check_with({'isWritablePrimary': True, 'msg': 'isdbgrid'})
+        warning.assert_not_called()
+        try:
+            self.assertTrue(db.is_replica_alive)   # no secondaries visible behind mongos
+        finally:
+            db._is_sharded = False
 
 
 if __name__ == '__main__':

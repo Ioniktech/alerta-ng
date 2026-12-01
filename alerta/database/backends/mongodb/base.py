@@ -5,7 +5,7 @@ from datetime import datetime, timedelta
 
 from flask import current_app, g
 from pymongo import ASCENDING, TEXT, MongoClient, ReadPreference, ReturnDocument
-from pymongo.errors import ConnectionFailure
+from pymongo.errors import ConnectionFailure, OperationFailure
 
 from alerta.app import alarm_model
 from alerta.database.base import Database
@@ -47,6 +47,10 @@ class Backend(Database):
 
         db = self.connect()
 
+        self._is_sharded = False
+        if self.read_preference != ReadPreference.PRIMARY:
+            self._check_read_preference_topology(app)
+
         try:
             self._create_indexes(db)
         except Exception as e:
@@ -60,6 +64,28 @@ class Backend(Database):
             if raise_on_error:
                 raise
             app.logger.warning(e)
+
+    def _check_read_preference_topology(self, app):
+        """
+        A non-primary read preference only offloads reads on a replica set (directly, or
+        behind mongos). On a standalone server it changes nothing, and /management/gtg
+        would report OK REPLICA_DOWN forever: say so once at startup.
+        """
+        try:
+            try:
+                hello = self.client.admin.command('hello')
+            except OperationFailure:
+                hello = self.client.admin.command('isMaster')   # servers older than 4.4.2
+        except Exception as e:
+            app.logger.warning(f'Could not check the MongoDB topology for DATABASE_READ_PREFERENCE: {e}')
+            return
+        if hello.get('msg') == 'isdbgrid':
+            self._is_sharded = True     # mongos forwards the read preference to the shards
+        elif 'setName' not in hello:
+            app.logger.warning(
+                'DATABASE_READ_PREFERENCE is set but MongoDB is a standalone server, not a replica set: '
+                'reads cannot be offloaded and /management/gtg will report OK REPLICA_DOWN'
+            )
 
     @property
     def client(self):
@@ -166,6 +192,8 @@ class Backend(Database):
     def is_replica_alive(self):
         if self.read_preference == ReadPreference.PRIMARY:
             return True                 # feature off: nothing to be down
+        if getattr(self, '_is_sharded', False):
+            return True                 # behind mongos the driver sees no secondaries; the shards route
         try:
             # whether the driver currently sees a secondary to read from; on a standalone
             # deployment this is empty, which is the honest answer (no offload happening)
@@ -202,7 +230,11 @@ class Backend(Database):
         pass  # it is a clone of the same MongoClient; nothing of its own to close
 
     def disconnect(self):
-        """Close the process-wide client. For shutdown and tests, never per request."""
+        """
+        Close the process-wide client. Used by tests, never per request. Nothing calls it at
+        shutdown: process exit releases the sockets, and an atexit hook would be inherited
+        across fork() by workers that must not touch the parent's client.
+        """
         with self._client_lock:
             client = self._client
             self._client = self._client_pid = self._client_uri = None
@@ -1441,7 +1473,8 @@ class Backend(Database):
         return True if response.deleted_count == 1 else False
 
     def get_groups_by_user(self, user):
-        return self.get_db().groups.find({'users': user})
+        # feeds customer scoping under AUTH_PROXY: an authz decision, pin it to the primary
+        return self.get_db_primary().groups.find({'users': user})
 
     # PERMISSIONS
 

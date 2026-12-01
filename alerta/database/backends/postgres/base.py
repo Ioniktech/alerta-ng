@@ -33,6 +33,10 @@ RECOVERY_CONFLICT_SQLSTATES = ('40001', '40P01')
 # move the shed load back onto the node this feature protects.
 QUERY_CANCELED_SQLSTATE = '57014'
 
+# Seconds a successful replica probe in /management/gtg is reused, so frequent readiness
+# probes across many workers do not each open a fresh replica connection.
+REPLICA_PROBE_TTL = 10
+
 
 class HistoryAdapter:
     def __init__(self, history):
@@ -81,6 +85,7 @@ class Backend(Database):
         self.ro_connect_timeout = app.config.get('DATABASE_URL_RO_CONNECT_TIMEOUT', 2)
         self.ro_retry_interval = app.config.get('DATABASE_URL_RO_RETRY_INTERVAL', 30)
         self._replica_down_until = 0.0   # circuit breaker, per worker process
+        self._replica_alive_until = 0.0  # gtg probe cache, per worker process
         self.dbname = dbname
         self.schema = schema
 
@@ -179,6 +184,7 @@ class Backend(Database):
 
     def _trip_replica_breaker(self):
         self._replica_down_until = time.monotonic() + self.ro_retry_interval
+        self._replica_alive_until = 0.0   # a failure invalidates the last good probe
 
     def close_ro(self, db):
         try:
@@ -212,14 +218,18 @@ class Backend(Database):
     def is_replica_alive(self):
         if self.uri_ro == self.uri:
             return True                 # no replica configured: nothing to be down
-        if time.monotonic() < self._replica_down_until:
+        now = time.monotonic()
+        if now < self._replica_down_until:
             return False                # breaker open: this worker is not offloading
+        if now < self._replica_alive_until:
+            return True                 # recent successful probe: do not open another connection
         try:
             conn = self.connect_ro()
         except Exception:
             self._trip_replica_breaker()
             return False
         conn.close()
+        self._replica_alive_until = now + REPLICA_PROBE_TTL
         return True
 
     def close(self, db):
@@ -1296,7 +1306,8 @@ class Backend(Database):
               FROM groups
             WHERE %s=ANY(users)
         """
-        return self._fetchall(select, (user,))
+        # feeds customer scoping under AUTH_PROXY: an authz decision, pin it to the primary
+        return self._fetchall(select, (user,), readonly=False)
 
     # PERMISSIONS
 

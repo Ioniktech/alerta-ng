@@ -86,6 +86,41 @@ or using ``ALERTA_SVR_CONF_FILE`` environment variable::
     $ ALERTA_SVR_CONF_FILE=~/.alertad.conf
     $ echo "DEBUG=True" > $ALERTA_SVR_CONF_FILE
 
+### Read replicas
+
+Read-only API traffic can be offloaded to a read replica. It is off by default on both
+backends. Only `GET` and `HEAD` requests to the API are routed to the replica; writes,
+webhooks, `/management` endpoints, alert ingestion and housekeeping always use the primary.
+Reads that decide authentication or authorization (API keys, users, groups, permissions
+and customer lookups) are also always served by the primary, so a revoked key or
+permission stops working immediately.
+
+| Setting | Backend | Default | Description |
+|---|---|---|---|
+| `DATABASE_URL_RO` | Postgres | `None` | DSN of the read replica. Unset, or equal to `DATABASE_URL`, turns the feature off. |
+| `DATABASE_URL_RO_CONNECT_TIMEOUT` | Postgres | `2` | Seconds to wait when connecting to the replica before falling back to the primary. |
+| `DATABASE_URL_RO_RETRY_INTERVAL` | Postgres | `30` | Seconds a worker keeps using the primary after a replica failure before trying the replica again. |
+| `DATABASE_READ_PREFERENCE` | MongoDB | `primary` | Read preference for read-only requests: `primary`, `primaryPreferred`, `secondary`, `secondaryPreferred` or `nearest`. `primary` turns the feature off. |
+
+All four can also be set as environment variables.
+
+**Replication lag.** With a replica enabled, a `GET` issued right after a write can return
+data from before that write, for as long as the replica lags behind the primary. For
+example, an alert can still show as open in the web console right after it was
+acknowledged. Leave the feature off if clients depend on reading their own writes.
+
+**Availability.** On Postgres, a replica that cannot be reached or drops mid-query does
+not fail the request: it is retried on the primary, and the worker stops using the replica
+for `DATABASE_URL_RO_RETRY_INTERVAL` seconds. `/management/gtg` then answers
+`200 OK REPLICA_DOWN` instead of `OK`, so readiness probes keep the node in rotation.
+On MongoDB a non-primary read preference only offloads reads on a replica set (directly or
+through `mongos`); on a standalone server it has no effect, a warning is logged at startup,
+and `/management/gtg` reports `OK REPLICA_DOWN`.
+
+**Preforking servers.** The MongoDB client is created once per process. When the WSGI
+server forks workers from a master (uWSGI without `lazy-apps`, mod_wsgi daemon mode), load
+the application in each worker, for example with `lazy-apps = true` in uWSGI.
+
 Documentation
 -------------
 

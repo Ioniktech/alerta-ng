@@ -12,6 +12,14 @@ entry points are unchanged from 9.1.0. Note that with `SERVER_VERSION='major'` t
 same `alerta` package and cannot be installed side by side; uninstall `alerta-server`
 first when migrating an existing environment.
 
+### Feat
+
+- **db**: add opt-in routing of read-only API requests to a read replica, with `DATABASE_URL_RO` (Postgres) or `DATABASE_READ_PREFERENCE` (MongoDB); off by default. With a replica enabled, a GET right after a write can return stale data. See [Read replicas](README.md#read-replicas) (#38)
+
+### Fix
+
+- **mongodb**: reuse one `MongoClient` per process instead of creating one per request, which leaked connections and threads under concurrent requests. Affects every MongoDB deployment, with or without a replica: when the WSGI server preforks, load the app per worker (`lazy-apps = true` in uWSGI, now set in `contrib/nginx/uwsgi.ini`)
+
 ### Build
 
 - rename the distribution to `alerta-ng-server`
