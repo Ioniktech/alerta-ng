@@ -90,7 +90,8 @@ or using ``ALERTA_SVR_CONF_FILE`` environment variable::
 
 Read-only API traffic can be offloaded to a read replica. It is off by default on both
 backends. Only `GET` and `HEAD` requests to the API are routed to the replica; writes,
-webhooks, `/management` endpoints, alert ingestion and housekeeping always use the primary.
+webhooks, `/management` endpoints, alert ingestion and housekeeping always read and write
+on the primary (`/management/gtg` also checks the replica, see *Health check* below).
 Reads that decide authentication or authorization (API keys, users, groups, permissions
 and customer lookups) are also always served by the primary, so a revoked key or
 permission stops working immediately.
@@ -111,11 +112,38 @@ acknowledged. Leave the feature off if clients depend on reading their own write
 
 **Availability.** On Postgres, a replica that cannot be reached or drops mid-query does
 not fail the request: it is retried on the primary, and the worker stops using the replica
-for `DATABASE_URL_RO_RETRY_INTERVAL` seconds. `/management/gtg` then answers
-`200 OK REPLICA_DOWN` instead of `OK`, so readiness probes keep the node in rotation.
+for `DATABASE_URL_RO_RETRY_INTERVAL` seconds.
 On MongoDB a non-primary read preference only offloads reads on a replica set (directly or
-through `mongos`); on a standalone server it has no effect, a warning is logged at startup,
-and `/management/gtg` reports `OK REPLICA_DOWN`.
+through `mongos`); on a standalone server it has no effect and a warning is logged at startup.
+Falling back to the primary is up to the read preference: `primaryPreferred`,
+`secondaryPreferred` and `nearest` use the primary when no secondary is available, but
+`secondary` does not, and read-only requests fail until a secondary is back.
+
+**Health check.** With a replica configured, `/management/gtg` can return a new response:
+
+| Status | Body | Meaning |
+|---|---|---|
+| `200` | `OK` | The primary is up, and the replica is up or not configured. |
+| `200` | `OK REPLICA_DOWN` | The primary is up, but this worker is not offloading reads to the replica. |
+| `503` | `FAILED` | MongoDB only: the primary is down. On Postgres an unreachable primary is retried with backoff and the request then fails with a `500`, as before this change. |
+
+Probes that only check the status code, such as Kubernetes readiness probes, keep a node
+with a down replica in rotation, which is intended. A monitor that compares the body to
+exactly `OK` will report that node as unhealthy: match on the status code or on a body
+starting with `OK` instead, or alert on `OK REPLICA_DOWN` separately if you want to know
+when the offload stops. Keep in mind:
+
+- `OK REPLICA_DOWN` does not mean every request still succeeds: on MongoDB with
+  `DATABASE_READ_PREFERENCE = 'secondary'`, read-only requests fail while it is reported.
+- On Postgres the answer reflects the worker that served the probe: each worker has its own
+  replica state, so consecutive probes can alternate between `OK` and `OK REPLICA_DOWN`,
+  and `OK REPLICA_DOWN` can last up to `DATABASE_URL_RO_RETRY_INTERVAL` seconds after the
+  replica recovers. To check the replica, `gtg` opens a connection to it, reusing a
+  successful result for 10 seconds; a failed check also stops that worker from offloading
+  reads for `DATABASE_URL_RO_RETRY_INTERVAL` seconds.
+- On a standalone MongoDB with a non-primary read preference, `gtg` always returns
+  `OK REPLICA_DOWN`. Behind `mongos` it always returns `OK`, because the driver cannot see
+  the shards' secondaries.
 
 **Preforking servers.** The MongoDB client is created once per process. When the WSGI
 server forks workers from a master (uWSGI without `lazy-apps`, mod_wsgi daemon mode), load

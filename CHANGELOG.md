@@ -14,7 +14,7 @@ first when migrating an existing environment.
 
 ### Feat
 
-- **db**: add opt-in routing of read-only API requests to a read replica, with `DATABASE_URL_RO` (Postgres) or `DATABASE_READ_PREFERENCE` (MongoDB); off by default. With a replica enabled, a GET right after a write can return stale data. See [Read replicas](README.md#read-replicas) (#38)
+- **db**: add opt-in routing of read-only API requests to a read replica, with `DATABASE_URL_RO` (Postgres) or `DATABASE_READ_PREFERENCE` (MongoDB); off by default. With a replica enabled, a GET right after a write can return stale data, and `/management/gtg` answers `200 OK REPLICA_DOWN` instead of `OK` while the replica is down (and always on a standalone MongoDB with a non-primary `DATABASE_READ_PREFERENCE`), so monitors that compare the body to exactly `OK` need updating. See [Read replicas](README.md#read-replicas) (#38)
 
 ### Fix
 
