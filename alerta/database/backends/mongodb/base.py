@@ -1,3 +1,4 @@
+import logging
 import os
 import threading
 from collections import defaultdict
@@ -15,6 +16,8 @@ from alerta.models.enums import ADMIN_SCOPES
 from alerta.models.heartbeat import HeartbeatStatus
 
 from .utils import Query
+
+LOG = logging.getLogger(__name__)
 
 # See https://github.com/MongoEngine/flask-mongoengine/blob/master/flask_mongoengine/__init__.py
 # See https://github.com/dcrosta/flask-pymongo/blob/master/flask_pymongo/__init__.py
@@ -120,8 +123,8 @@ class Backend(Database):
                         # monitor threads do not exist here and closing it can block.
                         try:
                             stale.close()
-                        except Exception:
-                            pass
+                        except Exception as e:
+                            LOG.debug('Failed to close the previous MongoClient: %s', e)
         return self._client
 
     def _client_is_current(self, pid):

@@ -189,8 +189,9 @@ class Backend(Database):
     def close_ro(self, db):
         try:
             self.close(db)
-        except Exception:
-            pass   # the RO connection may already be broken; it must not break teardown
+        except Exception as e:
+            # the RO connection may already be broken; it must not break teardown
+            current_app.logger.debug(f'Failed to close the read-replica connection: {e}')
 
     @staticmethod
     def _adapt_datetime(dt):
