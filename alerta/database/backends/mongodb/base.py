@@ -4,7 +4,8 @@ from collections import defaultdict
 from datetime import datetime, timedelta
 
 from flask import current_app, g
-from pymongo import ASCENDING, TEXT, MongoClient, ReadPreference, ReturnDocument
+from pymongo import (ASCENDING, TEXT, MongoClient, ReadPreference,
+                     ReturnDocument)
 from pymongo.errors import ConnectionFailure, OperationFailure
 
 from alerta.app import alarm_model
