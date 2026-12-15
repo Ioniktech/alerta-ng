@@ -35,10 +35,10 @@ jobs:
             exit 1
           fi
           echo "Releasing ${version}"
-      - name: Set up Python 3.11
+      - name: Set up Python 3.12
         uses: actions/setup-python@v6
         with:
-          python-version: 3.11
+          python-version: 3.12
       - name: Install dependencies
         run: |
           python3 -m pip install --upgrade pip
@@ -67,10 +67,10 @@ jobs:
 
     steps:
       - uses: actions/checkout@v5
-      - name: Set up Python 3.11
+      - name: Set up Python 3.12
         uses: actions/setup-python@v6
         with:
-          python-version: 3.11
+          python-version: 3.12
       - name: Build
         run: |
           python3 -m pip install --upgrade build twine

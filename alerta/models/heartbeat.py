@@ -2,18 +2,18 @@ import os
 import platform
 import sys
 from datetime import datetime
-from typing import Any, Dict, List, Optional, Tuple, Union
+from enum import StrEnum
+from typing import Any, Optional
 from uuid import uuid4
 
 from flask import current_app
-from strenum import StrEnum
 
 from alerta.app import db
 from alerta.database.base import Query
 from alerta.utils.format import DateTime
 from alerta.utils.response import absolute_url
 
-JSON = Dict[str, Any]
+JSON = dict[str, Any]
 
 
 class HeartbeatStatus(StrEnum):
@@ -25,7 +25,7 @@ class HeartbeatStatus(StrEnum):
 
 class Heartbeat:
 
-    def __init__(self, origin: str = None, tags: List[str] = None, create_time: datetime = None, timeout: int = None, customer: str = None, **kwargs) -> None:
+    def __init__(self, origin: str = None, tags: list[str] = None, create_time: datetime = None, timeout: int = None, customer: str = None, **kwargs) -> None:
 
         if any(['.' in key for key in kwargs.get('attributes', dict()).keys()]) \
                 or any(['$' in key for key in kwargs.get('attributes', dict()).keys()]):
@@ -91,7 +91,7 @@ class Heartbeat:
         )
 
     @property
-    def serialize(self) -> Dict[str, Any]:
+    def serialize(self) -> dict[str, Any]:
         return {
             'id': self.id,
             'href': absolute_url('/heartbeat/' + self.id),
@@ -114,7 +114,7 @@ class Heartbeat:
             self.id, self.origin, self.create_time, self.timeout, self.customer)
 
     @classmethod
-    def from_document(cls, doc: Dict[str, Any]) -> 'Heartbeat':
+    def from_document(cls, doc: dict[str, Any]) -> 'Heartbeat':
         return Heartbeat(
             id=doc.get('id', None) or doc.get('_id'),
             origin=doc.get('origin', None),
@@ -146,7 +146,7 @@ class Heartbeat:
         )
 
     @classmethod
-    def from_db(cls, r: Union[Dict, Tuple]) -> 'Heartbeat':
+    def from_db(cls, r: dict | tuple) -> 'Heartbeat':
         if isinstance(r, dict):
             return cls.from_document(r)
         elif isinstance(r, tuple):
@@ -158,16 +158,16 @@ class Heartbeat:
 
     # retrieve an heartbeat
     @staticmethod
-    def find_by_id(id: str, customers: List[str] = None) -> Optional['Heartbeat']:
+    def find_by_id(id: str, customers: list[str] = None) -> Optional['Heartbeat']:
         return Heartbeat.from_db(db.get_heartbeat(id, customers))
 
     # search heartbeats
     @staticmethod
-    def find_all(query: Query = None, page: int = 1, page_size: int = 1000) -> List['Heartbeat']:
+    def find_all(query: Query = None, page: int = 1, page_size: int = 1000) -> list['Heartbeat']:
         return [Heartbeat.from_db(heartbeat) for heartbeat in db.get_heartbeats(query, page, page_size)]
 
     @staticmethod
-    def find_all_by_status(status: List[str] = None, query: Query = None, page: int = 1, page_size: int = 1000) -> List['Heartbeat']:
+    def find_all_by_status(status: list[str] = None, query: Query = None, page: int = 1, page_size: int = 1000) -> list['Heartbeat']:
         return [Heartbeat.from_db(heartbeat) for heartbeat in db.get_heartbeats_by_status(status, query, page, page_size)]
 
     @staticmethod

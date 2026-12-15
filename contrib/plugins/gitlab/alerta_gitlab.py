@@ -49,7 +49,7 @@ class GitlabIssue(PluginBase):
             if 'issue_iid' in alert.attributes:
                 issue_iid = alert.attributes['issue_iid']
                 body = 'Update: ' + alert.text
-                url = BASE_URL + '/issues/{}/discussions?body={}'.format(issue_iid, body)
+                url = BASE_URL + f'/issues/{issue_iid}/discussions?body={body}'
                 r = requests.post(url, headers=self.headers)
 
         return alert, action, text

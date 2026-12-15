@@ -1,6 +1,6 @@
 import abc
 import logging
-from typing import Any, Dict, Union
+from typing import Any
 
 from flask import Blueprint, current_app, request
 from werkzeug.datastructures import ImmutableMultiDict
@@ -11,7 +11,7 @@ webhooks = Blueprint('webhooks', __name__)
 
 from . import custom  # noqa isort:skip
 
-JSON = Dict[str, Any]
+JSON = dict[str, Any]
 
 
 @webhooks.before_request
@@ -35,7 +35,7 @@ class WebhookBase(metaclass=abc.ABCMeta):
             LOG.info(f'\n{self.__doc__}\n')
 
     @abc.abstractmethod
-    def incoming(self, path: str, query_string: ImmutableMultiDict, payload: Any) -> Union[Alert, JSON]:
+    def incoming(self, path: str, query_string: ImmutableMultiDict, payload: Any) -> Alert | JSON:
         """
         Parse webhook path, query string and/or payload in JSON or plain text and
         return an alert or a custom JSON response.

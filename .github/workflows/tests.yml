@@ -7,9 +7,7 @@ on:
 
 jobs:
   test-postgres13:
-    # Pinned: ubuntu-latest is Ubuntu 26.04, which has no Python 3.9 build,
-    # and setup.py still declares python_requires='>=3.9'.
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
 
     services:
       postgres:
@@ -28,7 +26,7 @@ jobs:
 
     strategy:
       matrix:
-        python-version: ['3.9', '3.12']
+        python-version: ['3.12', '3.15']
 
     steps:
       - uses: actions/checkout@v5
@@ -50,9 +48,7 @@ jobs:
           pytest --cov=alerta tests/*.py
 
   test-postgres16:
-    # Pinned: ubuntu-latest is Ubuntu 26.04, which has no Python 3.9 build,
-    # and setup.py still declares python_requires='>=3.9'.
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
 
     services:
       postgres:
@@ -71,7 +67,7 @@ jobs:
 
     strategy:
       matrix:
-        python-version: ['3.9', '3.12']
+        python-version: ['3.12', '3.15']
 
     steps:
       - uses: actions/checkout@v5
@@ -93,9 +89,7 @@ jobs:
           pytest --cov=alerta tests/*.py
 
   test-mongodb60:
-    # Pinned: ubuntu-latest is Ubuntu 26.04, which has no Python 3.9 build,
-    # and setup.py still declares python_requires='>=3.9'.
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
 
     services:
       mongodb:
@@ -105,7 +99,7 @@ jobs:
 
     strategy:
       matrix:
-        python-version: ['3.9', '3.12']
+        python-version: ['3.12', '3.15']
 
     steps:
       - uses: actions/checkout@v5
@@ -127,9 +121,7 @@ jobs:
           pytest --cov=alerta tests/*.py
 
   test-mongodb70:
-    # Pinned: ubuntu-latest is Ubuntu 26.04, which has no Python 3.9 build,
-    # and setup.py still declares python_requires='>=3.9'.
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
 
     services:
       mongodb:
@@ -139,7 +131,7 @@ jobs:
 
     strategy:
       matrix:
-        python-version: ['3.9', '3.12']
+        python-version: ['3.12', '3.15']
 
     steps:
       - uses: actions/checkout@v5
@@ -161,9 +153,7 @@ jobs:
           pytest --cov=alerta tests/*.py
 
   test-integration:
-    # Pinned: ubuntu-latest is Ubuntu 26.04, which has no Python 3.9 build,
-    # and setup.py still declares python_requires='>=3.9'.
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
 
     services:
       mongodb:
@@ -194,10 +184,10 @@ jobs:
             libldap2-dev \
             libsasl2-dev \
             xmlsec1
-      - name: Set up Python 3.9
+      - name: Set up Python 3.12
         uses: actions/setup-python@v6
         with:
-          python-version: '3.9'
+          python-version: '3.12'
           architecture: 'x64'
       - name: Install dependencies
         run: |

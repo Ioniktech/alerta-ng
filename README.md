@@ -35,7 +35,7 @@ The Alerta monitoring tool was developed with the following aims in mind:
 Requirements
 ------------
 
-Release 9 only supports Python 3.9 or higher.
+alerta-ng requires Python 3.12 or higher.
 
 The only mandatory dependency is MongoDB or PostgreSQL. Everything else is optional.
 

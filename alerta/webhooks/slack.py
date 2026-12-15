@@ -1,5 +1,5 @@
 import json
-from typing import Any, Dict, Tuple
+from typing import Any
 
 from flask import current_app, g, jsonify, request
 from werkzeug.datastructures import ImmutableMultiDict
@@ -11,10 +11,10 @@ from alerta.utils.response import absolute_url
 
 from . import WebhookBase
 
-JSON = Dict[str, Any]
+JSON = dict[str, Any]
 
 
-def parse_slack(data: ImmutableMultiDict) -> Tuple[str, str, str]:
+def parse_slack(data: ImmutableMultiDict) -> tuple[str, str, str]:
     payload = json.loads(data['payload'])
 
     user = payload.get('user', {}).get('name')

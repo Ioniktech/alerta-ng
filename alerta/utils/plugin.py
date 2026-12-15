@@ -11,7 +11,8 @@ from alerta.plugins import app
 LOG = logging.getLogger('alerta.plugins')
 
 if TYPE_CHECKING:
-    from typing import Iterable, Tuple  # noqa
+    from collections.abc import Iterable
+    from typing import Tuple  # noqa
 
     from alerta.models.alert import Alert  # noqa
     from alerta.plugins import PluginBase  # noqa
@@ -30,10 +31,7 @@ class Plugins:
     def register(self, app: Flask) -> None:
         self.config = app.config
 
-        try:
-            all_eps = _entry_points(group='alerta.plugins')
-        except TypeError:
-            all_eps = _entry_points().get('alerta.plugins', [])
+        all_eps = _entry_points(group='alerta.plugins')
         ep_map = {}
         for ep in all_eps:
             LOG.debug(f"Server plugin '{ep.name}' found.")
@@ -49,10 +47,7 @@ class Plugins:
                 LOG.error(f"Failed to load plugin '{name}': {str(e)}")
         LOG.info(f"All server plugins enabled: {', '.join(self.plugins.keys())}")
         try:
-            try:
-                routing_eps = _entry_points(group='alerta.routing', name='rules')
-            except TypeError:
-                routing_eps = [ep for ep in _entry_points().get('alerta.routing', []) if ep.name == 'rules']
+            routing_eps = _entry_points(group='alerta.routing', name='rules')
             if routing_eps:
                 self.rules = routing_eps[0].load()  # type: ignore
             else:

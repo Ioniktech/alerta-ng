@@ -1,5 +1,5 @@
 from datetime import datetime
-from typing import Any, Dict, List, Optional, Tuple, Union
+from typing import Any, Optional
 from uuid import uuid4
 
 from flask import g
@@ -10,7 +10,7 @@ from alerta.models.enums import NoteType
 from alerta.utils.format import DateTime
 from alerta.utils.response import absolute_url
 
-JSON = Dict[str, Any]
+JSON = dict[str, Any]
 
 
 class Note:
@@ -42,8 +42,8 @@ class Note:
         )
 
     @property
-    def serialize(self) -> Dict[str, Any]:
-        note = {
+    def serialize(self) -> dict[str, Any]:
+        note: dict[str, Any] = {
             'id': self.id,
             'href': absolute_url('/note/' + self.id),
             'text': self.text,
@@ -54,7 +54,7 @@ class Note:
             'updateTime': self.update_time,
             '_links': dict(),
             'customer': self.customer
-        }  # type: Dict[str, Any]
+        }
         if self.alert:
             note['related'] = {
                 'alert': self.alert
@@ -70,7 +70,7 @@ class Note:
         )
 
     @classmethod
-    def from_document(cls, doc: Dict[str, Any]) -> 'Note':
+    def from_document(cls, doc: dict[str, Any]) -> 'Note':
         return Note(
             id=doc.get('id', None) or doc.get('_id'),
             text=doc.get('text', None),
@@ -98,7 +98,7 @@ class Note:
         )
 
     @classmethod
-    def from_db(cls, r: Union[Dict, Tuple]) -> 'Note':
+    def from_db(cls, r: dict | tuple) -> 'Note':
         if isinstance(r, dict):
             return cls.from_document(r)
         elif isinstance(r, tuple):
@@ -130,7 +130,7 @@ class Note:
         return Note.from_db(db.get_note(id))
 
     @staticmethod
-    def find_all(query: Query = None) -> List['Note']:
+    def find_all(query: Query = None) -> list['Note']:
         return [Note.from_db(note) for note in db.get_notes(query)]
 
     def update(self, **kwargs) -> 'Note':

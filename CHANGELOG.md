@@ -25,6 +25,7 @@ first when migrating an existing environment.
 - rename the distribution to `alerta-ng-server`
 - make `alerta/version.py` the single source of truth for the version, and remove the `VERSION` file
 - remove the `make upload` target, which published to PyPI bypassing CI
+- raise the minimum supported Python version to 3.12; 3.9 and 3.10 are past end of life, and the current releases of `pymongo`, `psycopg2` and `PyYAML` no longer support them. CI now tests 3.12 and 3.15. The `StrEnum` dependency is dropped in favour of the standard library `enum.StrEnum`, and `psycopg2`, `PyYAML`, `pymongo`, `cryptography` and `lxml` are bumped to releases that ship wheels for 3.15 (#40)
 
 ### CI
 

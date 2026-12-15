@@ -1,4 +1,4 @@
-from typing import Any, Dict, List, Optional, Tuple, Union
+from typing import Any, Optional
 from uuid import uuid4
 
 from flask import current_app
@@ -8,12 +8,12 @@ from alerta.database.base import Query
 from alerta.models.enums import Scope
 from alerta.utils.response import absolute_url
 
-JSON = Dict[str, Any]
+JSON = dict[str, Any]
 
 
 class Permission:
 
-    def __init__(self, match: str, scopes: List[Scope], **kwargs) -> None:
+    def __init__(self, match: str, scopes: list[Scope], **kwargs) -> None:
 
         self.id = kwargs.get('id') or str(uuid4())
         self.match = match
@@ -31,7 +31,7 @@ class Permission:
         )
 
     @property
-    def serialize(self) -> Dict[str, Any]:
+    def serialize(self) -> dict[str, Any]:
         return {
             'id': self.id,
             'href': absolute_url('/perm/' + self.id),
@@ -43,7 +43,7 @@ class Permission:
         return f'Perm(id={self.id!r}, match={self.match!r}, scopes={self.scopes!r})'
 
     @classmethod
-    def from_document(cls, doc: Dict[str, Any]) -> 'Permission':
+    def from_document(cls, doc: dict[str, Any]) -> 'Permission':
         return Permission(
             id=doc.get('id', None) or doc.get('_id'),
             match=doc.get('match', None),
@@ -59,7 +59,7 @@ class Permission:
         )
 
     @classmethod
-    def from_db(cls, r: Union[Dict, Tuple]) -> 'Permission':
+    def from_db(cls, r: dict | tuple) -> 'Permission':
         if isinstance(r, dict):
             return cls.from_document(r)
         elif isinstance(r, tuple):
@@ -73,7 +73,7 @@ class Permission:
         return Permission.from_db(db.get_perm(id))
 
     @staticmethod
-    def find_all(query: Query = None, page: int = 1, page_size: int = 1000) -> List['Permission']:
+    def find_all(query: Query = None, page: int = 1, page_size: int = 1000) -> list['Permission']:
         return [Permission.from_db(perm) for perm in db.get_perms(query, page, page_size)]
 
     @staticmethod
@@ -87,7 +87,7 @@ class Permission:
         return db.delete_perm(self.id)
 
     @classmethod
-    def is_in_scope(cls, want_scope: str, have_scopes: List[Scope]) -> bool:
+    def is_in_scope(cls, want_scope: str, have_scopes: list[Scope]) -> bool:
         """Return True if wanted scope is in list of scopes or derived scopes.
 
         :param want_scope: scope wanted for permission to do something (str because could be invalid scope)
@@ -110,5 +110,5 @@ class Permission:
             return False
 
     @classmethod
-    def lookup(cls, login: str, roles: List[str]) -> List[Scope]:
+    def lookup(cls, login: str, roles: list[str]) -> list[Scope]:
         return [Scope(s) for s in db.get_scopes_by_match(login, matches=roles)]

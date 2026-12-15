@@ -1,5 +1,5 @@
 import datetime
-from typing import Any, Dict
+from typing import Any
 
 import jwt
 from flask import current_app
@@ -76,7 +76,7 @@ class Jwt:
         )
 
     @property
-    def serialize(self) -> Dict[str, Any]:
+    def serialize(self) -> dict[str, Any]:
         data = {
             'iss': self.issuer,
             'typ': self.type,

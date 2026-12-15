@@ -1,4 +1,4 @@
-from typing import Any, Dict
+from typing import Any
 
 from flask import current_app
 
@@ -7,7 +7,7 @@ from alerta.models.alert import Alert
 
 from . import WebhookBase
 
-JSON = Dict[str, Any]
+JSON = dict[str, Any]
 
 
 class PingdomWebhook(WebhookBase):
