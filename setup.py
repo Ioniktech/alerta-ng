@@ -38,24 +38,25 @@ setuptools.setup(
     install_requires=[
         'bcrypt',
         'blinker',
-        'cryptography',
+        'cryptography>=50.0.0',
         'defusedxml',
-        'Flask>=2.0.1',
+        'Flask>=3.1.3',
         'Flask-Compress>=1.4.0',
-        'Flask-Cors>=3.0.2',
+        'Flask-Cors>=6.0.0',
         'mohawk',
-        'PyJWT>=2.0.0',
+        'PyJWT>=2.15.0',
         'pyparsing',
         'python-dateutil',
         'pytz',
-        'PyYAML',
-        'requests',
+        'PyYAML>=6.0.1',
+        'requests>=2.33.0',
         'requests-hawk',
-        'sentry-sdk[flask]>=0.10.2',
+        'sentry-sdk[flask]>=2.8.0',
+        'Werkzeug>=3.1.9',
     ],
     extras_require={
-        'mongodb': ['pymongo'],
-        'postgres': ['psycopg2']
+        'mongodb': ['pymongo>=4.18.3'],
+        'postgres': ['psycopg2>=2.9.11']
     },
     include_package_data=True,
     zip_safe=False,
@@ -101,8 +102,7 @@ setuptools.setup(
         'Programming Language :: Python :: 3.12',
         'Programming Language :: Python :: 3.13',
         'Programming Language :: Python :: 3.14',
-        'Programming Language :: Python :: 3.15',
         'Topic :: System :: Monitoring',
     ],
-    python_requires='>=3.12'
+    python_requires='>=3.12,<3.15'
 )
