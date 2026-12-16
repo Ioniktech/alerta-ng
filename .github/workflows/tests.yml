@@ -26,10 +26,14 @@ jobs:
 
     strategy:
       matrix:
-        python-version: ['3.12', '3.15']
+        python-version: ['3.12', '3.13', '3.14']
 
     steps:
       - uses: actions/checkout@v5
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends build-essential python3-dev libpq-dev
       - name: Set up Python ${{ matrix.python-version }}
         uses: actions/setup-python@v6
         with:
@@ -67,10 +71,14 @@ jobs:
 
     strategy:
       matrix:
-        python-version: ['3.12', '3.15']
+        python-version: ['3.12', '3.13', '3.14']
 
     steps:
       - uses: actions/checkout@v5
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends build-essential python3-dev libpq-dev
       - name: Set up Python ${{ matrix.python-version }}
         uses: actions/setup-python@v6
         with:
@@ -99,10 +107,14 @@ jobs:
 
     strategy:
       matrix:
-        python-version: ['3.12', '3.15']
+        python-version: ['3.12', '3.13', '3.14']
 
     steps:
       - uses: actions/checkout@v5
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends build-essential python3-dev libpq-dev
       - name: Set up Python ${{ matrix.python-version }}
         uses: actions/setup-python@v6
         with:
@@ -131,10 +143,14 @@ jobs:
 
     strategy:
       matrix:
-        python-version: ['3.12', '3.15']
+        python-version: ['3.12', '3.13', '3.14']
 
     steps:
       - uses: actions/checkout@v5
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends build-essential python3-dev libpq-dev
       - name: Set up Python ${{ matrix.python-version }}
         uses: actions/setup-python@v6
         with:
@@ -181,6 +197,7 @@ jobs:
           sudo apt-get install -y \
             build-essential \
             python3-dev \
+            libpq-dev \
             libldap2-dev \
             libsasl2-dev \
             xmlsec1

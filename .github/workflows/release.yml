@@ -35,6 +35,10 @@ jobs:
             exit 1
           fi
           echo "Releasing ${version}"
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends build-essential python3-dev libpq-dev
       - name: Set up Python 3.12
         uses: actions/setup-python@v6
         with:
