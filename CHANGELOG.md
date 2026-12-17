@@ -18,6 +18,7 @@ first when migrating an existing environment.
 
 ### Fix
 
+- **plugins**: load the `alerta.routing` entry point by iteration instead of by index. Indexing an `EntryPoints` by position was removed in Python 3.12, so it raised `KeyError: 0`, which the surrounding `except` did not catch, and the server failed to start whenever a package providing routing rules was installed
 - **mongodb**: reuse one `MongoClient` per process instead of creating one per request, which leaked connections and threads under concurrent requests. Affects every MongoDB deployment, with or without a replica: when the WSGI server preforks, load the app per worker (`lazy-apps = true` in uWSGI, now set in `contrib/nginx/uwsgi.ini`)
 
 ### Build

@@ -12,7 +12,6 @@ LOG = logging.getLogger('alerta.plugins')
 
 if TYPE_CHECKING:
     from collections.abc import Iterable
-    from typing import Tuple  # noqa
 
     from alerta.models.alert import Alert  # noqa
     from alerta.plugins import PluginBase  # noqa
@@ -49,13 +48,13 @@ class Plugins:
         try:
             routing_eps = _entry_points(group='alerta.routing', name='rules')
             if routing_eps:
-                self.rules = routing_eps[0].load()  # type: ignore
+                self.rules = next(iter(routing_eps)).load()
             else:
                 raise ImportError('No routing entry point found')
         except (PackageNotFoundError, ImportError):
             LOG.info('No plugin routing rules found. All plugins will be evaluated.')
 
-    def routing(self, alert: 'Alert') -> 'Tuple[Iterable[PluginBase], Config]':
+    def routing(self, alert: 'Alert') -> 'tuple[Iterable[PluginBase], Config]':
         try:
             if self.plugins and self.rules:
                 try:
