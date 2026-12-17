@@ -1,11 +1,11 @@
-from typing import Any, Dict, List, Optional, Tuple, Union
+from typing import Any, Optional
 from uuid import uuid4
 
 from alerta.app import db
 from alerta.database.base import Query
 from alerta.utils.response import absolute_url
 
-JSON = Dict[str, Any]
+JSON = dict[str, Any]
 
 
 class GroupUser:
@@ -17,7 +17,7 @@ class GroupUser:
         self.status = status
 
     @property
-    def serialize(self) -> Dict[str, Any]:
+    def serialize(self) -> dict[str, Any]:
         return {
             'id': self.id,
             'href': absolute_url('/user/' + self.id),
@@ -27,7 +27,7 @@ class GroupUser:
         }
 
     @classmethod
-    def from_document(cls, doc: Dict[str, Any]) -> 'GroupUser':
+    def from_document(cls, doc: dict[str, Any]) -> 'GroupUser':
         return GroupUser(
             id=doc.get('id', None),
             name=doc.get('name', None),
@@ -54,12 +54,12 @@ class GroupUser:
 
 class GroupUsers:
 
-    def __init__(self, id: str, users: List[GroupUser]) -> None:
+    def __init__(self, id: str, users: list[GroupUser]) -> None:
         self.id = id
         self.users = users
 
     @staticmethod
-    def find_by_id(id: str) -> List['GroupUser']:
+    def find_by_id(id: str) -> list['GroupUser']:
         return [GroupUser.from_db(user) for user in db.get_group_users(id)]
 
 
@@ -86,7 +86,7 @@ class Group:
         )
 
     @property
-    def serialize(self) -> Dict[str, Any]:
+    def serialize(self) -> dict[str, Any]:
         return {
             'id': self.id,
             'href': absolute_url('/group/' + self.id),
@@ -100,7 +100,7 @@ class Group:
             self.id, self.name, self.text, self.count)
 
     @classmethod
-    def from_document(cls, doc: Dict[str, Any]) -> 'Group':
+    def from_document(cls, doc: dict[str, Any]) -> 'Group':
         return Group(
             id=doc.get('id', None) or doc.get('_id'),
             name=doc.get('name', None),
@@ -118,7 +118,7 @@ class Group:
         )
 
     @classmethod
-    def from_db(cls, r: Union[Dict, Tuple]) -> 'Group':
+    def from_db(cls, r: dict | tuple) -> 'Group':
         if isinstance(r, dict):
             return cls.from_document(r)
         elif isinstance(r, tuple):
@@ -132,7 +132,7 @@ class Group:
         return Group.from_db(db.get_group(id))
 
     @staticmethod
-    def find_all(query: Query = None, page: int = 1, page_size: int = 1000) -> List['Group']:
+    def find_all(query: Query = None, page: int = 1, page_size: int = 1000) -> list['Group']:
         return [Group.from_db(group) for group in db.get_groups(query, page, page_size)]
 
     @staticmethod

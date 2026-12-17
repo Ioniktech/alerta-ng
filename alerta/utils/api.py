@@ -1,6 +1,5 @@
 import inspect
 import logging
-from typing import Optional, Tuple
 
 from flask import current_app, g
 
@@ -23,7 +22,7 @@ def _accepts_config(method) -> bool:
         return False
 
 
-def assign_customer(wanted: str = None, permission: str = Scope.admin_alerts) -> Optional[str]:
+def assign_customer(wanted: str = None, permission: str = Scope.admin_alerts) -> str | None:
     customers = g.get('customers', [])
     if wanted:
         if Scope.admin in g.scopes or permission in g.scopes:
@@ -106,7 +105,7 @@ def process_alert(alert: Alert) -> Alert:
     return alert
 
 
-def process_action(alert: Alert, action: str, text: str, timeout: int = None, post_action: bool = False) -> Tuple[Alert, str, str, Optional[int]]:
+def process_action(alert: Alert, action: str, text: str, timeout: int = None, post_action: bool = False) -> tuple[Alert, str, str, int | None]:
 
     wanted_plugins, wanted_config = plugins.routing(alert)
 
@@ -147,7 +146,7 @@ def process_action(alert: Alert, action: str, text: str, timeout: int = None, po
     return alert, action, text, timeout
 
 
-def process_note(alert: Alert, text: str) -> Tuple[Alert, str]:
+def process_note(alert: Alert, text: str) -> tuple[Alert, str]:
 
     wanted_plugins, wanted_config = plugins.routing(alert)
 
@@ -180,7 +179,7 @@ def process_note(alert: Alert, text: str) -> Tuple[Alert, str]:
     return alert, text
 
 
-def process_status(alert: Alert, status: str, text: str) -> Tuple[Alert, str, str]:
+def process_status(alert: Alert, status: str, text: str) -> tuple[Alert, str, str]:
 
     wanted_plugins, wanted_config = plugins.routing(alert)
 

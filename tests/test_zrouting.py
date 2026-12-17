@@ -1,7 +1,7 @@
 import json
 import os
 import unittest
-from importlib.metadata import EntryPoint
+from importlib.metadata import EntryPoint, EntryPoints
 from unittest.mock import patch
 
 from alerta.app import create_app, plugins
@@ -16,8 +16,8 @@ def _mock_entry_points(**kwargs):
     if group == 'alerta.routing':
         ep = EntryPoint(name='rules', value='tests.test_zrouting:rules', group='alerta.routing')
         if name:
-            return [ep] if ep.name == name else []
-        return [ep]
+            return EntryPoints([ep] if ep.name == name else [])
+        return EntryPoints([ep])
     # fall back to real entry_points for all other groups
     from importlib.metadata import entry_points as _real
     try:

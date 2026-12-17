@@ -47,7 +47,7 @@ class PluginBase(metaclass=abc.ABCMeta):
         Post-trigger, eg. after the status is updated"""
         raise NotImplementedError
 
-    def take_note(self, alert: 'Alert', text: Optional[str], **kwargs) -> Any:
+    def take_note(self, alert: 'Alert', text: str | None, **kwargs) -> Any:
         """Trigger integrations based on notes. (optional)"""
         raise NotImplementedError
 

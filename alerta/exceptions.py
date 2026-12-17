@@ -1,5 +1,5 @@
 import traceback
-from typing import Any, Dict, Tuple, Union
+from typing import Any
 
 from flask import Response, current_app, g, jsonify
 from werkzeug.exceptions import HTTPException
@@ -80,7 +80,7 @@ class ExceptionHandlers:
         app.register_error_handler(Exception, handle_exception)
 
 
-def handle_http_error(error: HTTPException) -> Tuple[Response, int]:
+def handle_http_error(error: HTTPException) -> tuple[Response, int]:
     error.code = error.code or 500
     if error.code >= 500:
         current_app.logger.exception(error)
@@ -95,7 +95,7 @@ def handle_http_error(error: HTTPException) -> Tuple[Response, int]:
     }), error.code
 
 
-def handle_api_error(error: ApiError) -> Tuple[Response, int]:
+def handle_api_error(error: ApiError) -> tuple[Response, int]:
     if error.code >= 500:
         current_app.logger.exception(error)
     return jsonify({
@@ -107,7 +107,7 @@ def handle_api_error(error: ApiError) -> Tuple[Response, int]:
     }), error.code
 
 
-def handle_basic_auth_error(error: BasicAuthError) -> Tuple[Response, int, Dict[str, Any]]:
+def handle_basic_auth_error(error: BasicAuthError) -> tuple[Response, int, dict[str, Any]]:
     return jsonify({
         'status': 'error',
         'message': error.message,
@@ -117,7 +117,7 @@ def handle_basic_auth_error(error: BasicAuthError) -> Tuple[Response, int, Dict[
     }), error.code, {'WWW-Authenticate': f"Basic realm={current_app.config['BASIC_AUTH_REALM']}"}
 
 
-def handle_exception(error: Exception) -> Union[Tuple[Response, int], Exception]:
+def handle_exception(error: Exception) -> tuple[Response, int] | Exception:
     # RoutingExceptions are used internally to trigger routing
     # actions, such as slash redirects raising RequestRedirect.
     if isinstance(error, RoutingException):

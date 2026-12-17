@@ -7,9 +7,7 @@ on:
 
 jobs:
   test-postgres13:
-    # Pinned: ubuntu-latest is Ubuntu 26.04, which has no Python 3.9 build,
-    # and setup.py still declares python_requires='>=3.9'.
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
 
     services:
       postgres:
@@ -28,10 +26,14 @@ jobs:
 
     strategy:
       matrix:
-        python-version: ['3.9', '3.12']
+        python-version: ['3.12', '3.13', '3.14']
 
     steps:
       - uses: actions/checkout@v5
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends build-essential python3-dev libpq-dev
       - name: Set up Python ${{ matrix.python-version }}
         uses: actions/setup-python@v6
         with:
@@ -50,9 +52,7 @@ jobs:
           pytest --cov=alerta tests/*.py
 
   test-postgres16:
-    # Pinned: ubuntu-latest is Ubuntu 26.04, which has no Python 3.9 build,
-    # and setup.py still declares python_requires='>=3.9'.
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
 
     services:
       postgres:
@@ -71,10 +71,14 @@ jobs:
 
     strategy:
       matrix:
-        python-version: ['3.9', '3.12']
+        python-version: ['3.12', '3.13', '3.14']
 
     steps:
       - uses: actions/checkout@v5
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends build-essential python3-dev libpq-dev
       - name: Set up Python ${{ matrix.python-version }}
         uses: actions/setup-python@v6
         with:
@@ -93,9 +97,7 @@ jobs:
           pytest --cov=alerta tests/*.py
 
   test-mongodb60:
-    # Pinned: ubuntu-latest is Ubuntu 26.04, which has no Python 3.9 build,
-    # and setup.py still declares python_requires='>=3.9'.
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
 
     services:
       mongodb:
@@ -105,10 +107,14 @@ jobs:
 
     strategy:
       matrix:
-        python-version: ['3.9', '3.12']
+        python-version: ['3.12', '3.13', '3.14']
 
     steps:
       - uses: actions/checkout@v5
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends build-essential python3-dev libpq-dev
       - name: Set up Python ${{ matrix.python-version }}
         uses: actions/setup-python@v6
         with:
@@ -127,9 +133,7 @@ jobs:
           pytest --cov=alerta tests/*.py
 
   test-mongodb70:
-    # Pinned: ubuntu-latest is Ubuntu 26.04, which has no Python 3.9 build,
-    # and setup.py still declares python_requires='>=3.9'.
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
 
     services:
       mongodb:
@@ -139,10 +143,14 @@ jobs:
 
     strategy:
       matrix:
-        python-version: ['3.9', '3.12']
+        python-version: ['3.12', '3.13', '3.14']
 
     steps:
       - uses: actions/checkout@v5
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends build-essential python3-dev libpq-dev
       - name: Set up Python ${{ matrix.python-version }}
         uses: actions/setup-python@v6
         with:
@@ -161,9 +169,7 @@ jobs:
           pytest --cov=alerta tests/*.py
 
   test-integration:
-    # Pinned: ubuntu-latest is Ubuntu 26.04, which has no Python 3.9 build,
-    # and setup.py still declares python_requires='>=3.9'.
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
 
     services:
       mongodb:
@@ -191,13 +197,14 @@ jobs:
           sudo apt-get install -y \
             build-essential \
             python3-dev \
+            libpq-dev \
             libldap2-dev \
             libsasl2-dev \
             xmlsec1
-      - name: Set up Python 3.9
+      - name: Set up Python 3.12
         uses: actions/setup-python@v6
         with:
-          python-version: '3.9'
+          python-version: '3.12'
           architecture: 'x64'
       - name: Install dependencies
         run: |

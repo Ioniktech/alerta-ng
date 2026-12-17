@@ -1,7 +1,7 @@
 import json
 import uuid
 from datetime import datetime
-from typing import Any, List
+from typing import Any
 
 import blinker
 import requests
@@ -45,13 +45,13 @@ class AuditTrail:
             if self.audit_url:
                 auth_audit_trail.connect(self.auth_webhook_response, app)
 
-    def _log_response(self, app: Flask, category: str, event: str, message: str, user: str, customers: List[str],
-                      scopes: List[str], resource_id: str, type: str, request: Any, **extra: Any) -> None:
+    def _log_response(self, app: Flask, category: str, event: str, message: str, user: str, customers: list[str],
+                      scopes: list[str], resource_id: str, type: str, request: Any, **extra: Any) -> None:
         app.logger.info(self._fmt(app, category, event, message, user, customers,
                                   scopes, resource_id, type, request, **extra))
 
-    def _webhook_response(self, app: Flask, category: str, event: str, message: str, user: str, customers: List[str],
-                          scopes: List[str], resource_id: str, type: str, request: Any, **extra: Any) -> None:
+    def _webhook_response(self, app: Flask, category: str, event: str, message: str, user: str, customers: list[str],
+                          scopes: list[str], resource_id: str, type: str, request: Any, **extra: Any) -> None:
         payload = self._fmt(app, category, event, message, user, customers, scopes, resource_id, type, request, **extra)
         try:
             requests.post(self.audit_url, data=payload, timeout=2)
@@ -77,7 +77,7 @@ class AuditTrail:
         self._webhook_response(app, 'auth', **kwargs)
 
     @staticmethod
-    def _fmt(app, category: str, event: str, message: str, user: str, customers: List[str], scopes: List[str],
+    def _fmt(app, category: str, event: str, message: str, user: str, customers: list[str], scopes: list[str],
              resource_id: str, type: str, request: Any, **extra: Any) -> str:
 
         def get_redacted_data(r):

@@ -18,6 +18,7 @@ first when migrating an existing environment.
 
 ### Fix
 
+- **plugins**: load the `alerta.routing` entry point by iteration instead of by index. Indexing an `EntryPoints` by position was removed in Python 3.12, so it raised `KeyError: 0`, which the surrounding `except` did not catch, and the server failed to start whenever a package providing routing rules was installed
 - **mongodb**: reuse one `MongoClient` per process instead of creating one per request, which leaked connections and threads under concurrent requests. Affects every MongoDB deployment, with or without a replica: when the WSGI server preforks, load the app per worker (`lazy-apps = true` in uWSGI, now set in `contrib/nginx/uwsgi.ini`)
 
 ### Build
@@ -25,9 +26,16 @@ first when migrating an existing environment.
 - rename the distribution to `alerta-ng-server`
 - make `alerta/version.py` the single source of truth for the version, and remove the `VERSION` file
 - remove the `make upload` target, which published to PyPI bypassing CI
+- raise the minimum supported Python version to 3.12, dropping 3.9, 3.10 and 3.11 (#40)
+- cap `python_requires` at `<3.15`, so that pip refuses the install rather than letting a SAML deployment fail at start-up: `pysaml2` pins a dependency chain that carries Unicode data only up to 16.0.0, and 3.15 ships 17.0.0 (upstream tracks the fix in pysaml2 PR #1044)
+- drop the `StrEnum` dependency in favour of the standard library `enum.StrEnum`
+- bump `cryptography`, `pymongo`, `lxml`, `requests` and `werkzeug` to clear advisories that affected the previous pins, and `psycopg2` and `PyYAML` to their current releases
+- add lower bounds in `setup.py` for the packages it names, so that a plain `pip install` cannot resolve to a version an advisory covers; `psycopg2` is floored at 2.9.11, the first release to support 3.14
+- bump the pre-commit hooks: `autopep8` 2.0.4 and the other 2023-vintage hooks fail on 3.13, which removed `lib2to3`
 
 ### CI
 
+- test against Python 3.12, 3.13 and 3.14
 - run workflows on `main`; pull requests previously ran no tests or linting
 - publish to PyPI with Trusted Publishing instead of a long-lived API token
 - fail a release when the git tag does not match `alerta/version.py`

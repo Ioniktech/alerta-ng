@@ -1,8 +1,7 @@
 from datetime import datetime, timedelta
-from typing import Any, Dict, List, Optional, Tuple, Union
+from enum import StrEnum
+from typing import Any, Optional
 from uuid import uuid4
-
-from strenum import StrEnum
 
 from alerta.app import db, key_helper
 from alerta.database.base import Query
@@ -10,7 +9,7 @@ from alerta.models.enums import Scope
 from alerta.utils.format import DateTime
 from alerta.utils.response import absolute_url
 
-JSON = Dict[str, Any]
+JSON = dict[str, Any]
 
 
 class ApiKeyStatus(StrEnum):
@@ -21,7 +20,7 @@ class ApiKeyStatus(StrEnum):
 
 class ApiKey:
 
-    def __init__(self, user: str, scopes: List[str], text: str = '', expire_time: datetime = None, customer: str = None, **kwargs) -> None:
+    def __init__(self, user: str, scopes: list[str], text: str = '', expire_time: datetime = None, customer: str = None, **kwargs) -> None:
 
         self.id = kwargs.get('id') or str(uuid4())
         self.key = kwargs.get('key', None) or key_helper.generate()
@@ -61,7 +60,7 @@ class ApiKey:
         return api_key
 
     @property
-    def serialize(self) -> Dict[str, Any]:
+    def serialize(self) -> dict[str, Any]:
         return {
             'id': self.id,
             'key': self.key,
@@ -82,7 +81,7 @@ class ApiKey:
             self.key, self.status, self.user, self.scopes, self.expire_time, self.customer)
 
     @classmethod
-    def from_document(cls, doc: Dict[str, Any]) -> 'ApiKey':
+    def from_document(cls, doc: dict[str, Any]) -> 'ApiKey':
         return ApiKey(
             id=doc.get('id', None) or doc.get('_id'),
             key=doc.get('key', None) or doc.get('_id'),
@@ -111,7 +110,7 @@ class ApiKey:
         )
 
     @classmethod
-    def from_db(cls, r: Union[Dict, Tuple]) -> 'ApiKey':
+    def from_db(cls, r: dict | tuple) -> 'ApiKey':
         if isinstance(r, dict):
             return cls.from_document(r)
         elif isinstance(r, tuple):
@@ -131,7 +130,7 @@ class ApiKey:
         return ApiKey.from_db(db.get_key(key, user))
 
     @staticmethod
-    def find_all(query: Query = None, page: int = 1, page_size: int = 1000) -> List['ApiKey']:
+    def find_all(query: Query = None, page: int = 1, page_size: int = 1000) -> list['ApiKey']:
         """
         List all API keys.
         """
@@ -142,7 +141,7 @@ class ApiKey:
         return db.get_keys_count(query)
 
     @staticmethod
-    def find_by_user(user: str) -> List['ApiKey']:
+    def find_by_user(user: str) -> list['ApiKey']:
         """
         List API keys for a user.
         """

@@ -47,7 +47,7 @@ class TimeoutPolicy(PluginBase):
 
         return alert, action, text, timeout
 
-    def take_note(self, alert: 'Alert', text: Optional[str], **kwargs) -> Any:
+    def take_note(self, alert: 'Alert', text: str | None, **kwargs) -> Any:
         raise NotImplementedError
 
     def delete(self, alert: 'Alert', **kwargs) -> bool:

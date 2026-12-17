@@ -1,9 +1,9 @@
 from datetime import datetime
-from typing import Any, Dict, List, Optional, Tuple, Union
+from enum import StrEnum
+from typing import Any, Optional
 from uuid import uuid4
 
 from flask import current_app
-from strenum import StrEnum
 
 from alerta.app import db
 from alerta.auth import utils
@@ -11,7 +11,7 @@ from alerta.database.base import Query
 from alerta.models.group import Group
 from alerta.utils.response import absolute_url
 
-JSON = Dict[str, Any]
+JSON = dict[str, Any]
 
 
 class UserStatus(StrEnum):
@@ -26,7 +26,7 @@ class User:
     User model for all auth providers.
     """
 
-    def __init__(self, name: str, login: str, password: str, email: str, roles: List[str], text: str, **kwargs) -> None:
+    def __init__(self, name: str, login: str, password: str, email: str, roles: list[str], text: str, **kwargs) -> None:
         if not login:
             raise ValueError('Missing mandatory value for "login"')
 
@@ -45,7 +45,7 @@ class User:
         self.email_verified = kwargs.get('email_verified', False)
 
     @property
-    def domain(self) -> Optional[str]:
+    def domain(self) -> str | None:
         try:
             if '\\' in self.login:
                 return self.login.split('\\')[0]
@@ -77,7 +77,7 @@ class User:
         return utils.check_password_hash(self.password, password)
 
     @property
-    def serialize(self) -> Dict[str, Any]:
+    def serialize(self) -> dict[str, Any]:
         return {
             'id': self.id,
             'href': absolute_url('/user/' + self.id),
@@ -101,7 +101,7 @@ class User:
         )
 
     @classmethod
-    def from_document(cls, doc: Dict[str, Any]) -> 'User':
+    def from_document(cls, doc: dict[str, Any]) -> 'User':
         return User(
             id=doc.get('id', None) or doc.get('_id'),
             name=doc.get('name', None),
@@ -137,7 +137,7 @@ class User:
         )
 
     @classmethod
-    def from_db(cls, r: Union[Dict, Tuple]) -> 'User':
+    def from_db(cls, r: dict | tuple) -> 'User':
         if isinstance(r, dict):
             return cls.from_document(r)
         elif isinstance(r, tuple):
@@ -160,7 +160,7 @@ class User:
         return User.from_db(db.get_user_by_email(email))
 
     @staticmethod
-    def find_all(query: Query = None, page: int = 1, page_size: int = 1000) -> List['User']:
+    def find_all(query: Query = None, page: int = 1, page_size: int = 1000) -> list['User']:
         return [User.from_db(user) for user in db.get_users(query, page, page_size)]
 
     @staticmethod
@@ -182,7 +182,7 @@ class User:
         return User.from_db(db.update_user(self.id, **kwargs))
 
     # update user attributes
-    def update_attributes(self, attributes: Dict[str, Any]) -> bool:
+    def update_attributes(self, attributes: dict[str, Any]) -> bool:
         return db.update_user_attributes(self.id, self.attributes, attributes)
 
     def delete(self) -> bool:

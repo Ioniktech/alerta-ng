@@ -1,6 +1,6 @@
 import copy
 import json
-from typing import Any, Dict
+from typing import Any
 
 from flask import current_app
 from werkzeug.datastructures import ImmutableMultiDict, MultiDict
@@ -12,10 +12,10 @@ from alerta.utils.api import process_alert
 
 from . import WebhookBase
 
-JSON = Dict[str, Any]
+JSON = dict[str, Any]
 
 
-def parse_grafana(args: ImmutableMultiDict, alert: JSON, match: Dict[str, Any]) -> Alert:
+def parse_grafana(args: ImmutableMultiDict, alert: JSON, match: dict[str, Any]) -> Alert:
 
     # default to setting attributes from tags for backwards compat. with users using legacy behavior
     grafana_tags_as_attributes = current_app.config.get('GRAFANA_TAGS_AS_ATTRIBUTES', True)
@@ -48,7 +48,7 @@ def parse_grafana(args: ImmutableMultiDict, alert: JSON, match: Dict[str, Any]) 
         attributes = {k.replace('.', '_'): v for (k, v) in match_tags.items()}
     if grafana_tags_as_tags:
         for (k, v) in match_tags.items():
-            tags.append('{}={}'.format(k, v))
+            tags.append(f'{k}={v}')
 
     # get alert rule tags
     rules_tags = copy.copy(alert.get('tags') or {})
@@ -73,7 +73,7 @@ def parse_grafana(args: ImmutableMultiDict, alert: JSON, match: Dict[str, Any]) 
         attributes.update({k.replace('.', '_'): v for (k, v) in rules_tags.items()})
     if grafana_tags_as_tags:
         for (k, v) in rules_tags.items():
-            tags.append('{}={}'.format(k, v))
+            tags.append(f'{k}={v}')
 
     attributes['ruleId'] = str(alert['ruleId'])
     if 'ruleUrl' in alert:

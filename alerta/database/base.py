@@ -30,10 +30,7 @@ def get_backend(app):
 
 
 def load_backend(backend):
-    try:
-        eps = _entry_points(group='alerta.database.backends')
-    except TypeError:
-        eps = _entry_points().get('alerta.database.backends', [])
+    eps = _entry_points(group='alerta.database.backends')
     for ep in eps:
         if ep.name == backend:
             module_name = ep.value.split(':')[0]
