@@ -10,7 +10,7 @@ from flask import current_app
 
 from alerta.app import db
 from alerta.database.base import Query
-from alerta.utils.format import DateTime
+from alerta.utils.format import DateTime, utcnow
 from alerta.utils.response import absolute_url
 
 JSON = dict[str, Any]
@@ -53,12 +53,12 @@ class Heartbeat:
         self.tags = tags or list()
         self.attributes = kwargs.get('attributes', None) or dict()
         self.event_type = kwargs.get('event_type', kwargs.get('type', None)) or 'Heartbeat'
-        self.create_time = create_time or datetime.utcnow()
+        self.create_time = create_time or utcnow()
         self.timeout = timeout
         self.max_latency = max_latency
-        self.receive_time = kwargs.get('receive_time', None) or datetime.utcnow()
+        self.receive_time = kwargs.get('receive_time', None) or utcnow()
         self.latency = int((self.receive_time - self.create_time).total_seconds() * 1000)
-        self.since = datetime.utcnow() - self.receive_time
+        self.since = utcnow() - self.receive_time
         self.customer = customer
 
     @property

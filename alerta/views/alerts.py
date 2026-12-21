@@ -1,5 +1,3 @@
-from datetime import datetime
-
 from flask import current_app, g, jsonify, request
 from flask_cors import cross_origin
 
@@ -16,6 +14,7 @@ from alerta.models.switch import Switch
 from alerta.utils.api import (assign_customer, process_action, process_alert,
                               process_delete, process_note, process_status)
 from alerta.utils.audit import write_audit_trail
+from alerta.utils.format import utcnow
 from alerta.utils.paging import Page
 from alerta.utils.response import absolute_url, jsonp
 
@@ -312,7 +311,7 @@ def delete_alert(alert_id):
 @timer(gets_timer)
 @jsonp
 def search_alerts():
-    query_time = datetime.utcnow()
+    query_time = utcnow()
     query = qb.alerts.from_params(request.args, customers=g.customers, query_time=query_time)
     show_raw_data = request.args.get('show-raw-data', default=False, type=lambda x: x.lower() in ['true', 't', '1', 'yes', 'y', 'on'])
     show_history = request.args.get('show-history', default=False, type=lambda x: x.lower() in ['true', 't', '1', 'yes', 'y', 'on'])

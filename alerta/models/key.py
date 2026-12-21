@@ -6,7 +6,7 @@ from uuid import uuid4
 from alerta.app import db, key_helper
 from alerta.database.base import Query
 from alerta.models.enums import Scope
-from alerta.utils.format import DateTime
+from alerta.utils.format import DateTime, utcnow
 from alerta.utils.response import absolute_url
 
 JSON = dict[str, Any]
@@ -27,7 +27,7 @@ class ApiKey:
         self.user = user
         self.scopes = scopes or key_helper.user_default_scopes
         self.text = text
-        self.expire_time = expire_time or datetime.utcnow() + timedelta(days=key_helper.api_key_expire_days)
+        self.expire_time = expire_time or utcnow() + timedelta(days=key_helper.api_key_expire_days)
         self.count = kwargs.get('count', 0)  # type: ignore
         self.last_used_time = kwargs.get('last_used_time', None)
         self.customer = customer
@@ -38,7 +38,7 @@ class ApiKey:
 
     @property
     def status(self) -> ApiKeyStatus:
-        return ApiKeyStatus.Expired if datetime.utcnow() > self.expire_time else ApiKeyStatus.Active
+        return ApiKeyStatus.Expired if utcnow() > self.expire_time else ApiKeyStatus.Active
 
     @classmethod
     def parse(cls, json: JSON) -> 'ApiKey':
@@ -160,7 +160,7 @@ class ApiKey:
     @staticmethod
     def verify_key(key: str) -> Optional['ApiKey']:
         key_info = ApiKey.from_db(db.get_key(key))
-        if key_info and key_info.expire_time > datetime.utcnow():
+        if key_info and key_info.expire_time > utcnow():
             db.update_key_last_used(key)
             return key_info
         return None

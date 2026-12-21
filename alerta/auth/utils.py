@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta
+from datetime import timedelta
 from typing import TYPE_CHECKING, Any, cast
 from urllib.parse import urljoin
 from uuid import uuid4
@@ -10,6 +10,7 @@ from alerta.app import mailer
 from alerta.exceptions import ApiError, NoCustomerMatch
 from alerta.models.customer import Customer
 from alerta.models.token import Jwt
+from alerta.utils.format import utcnow
 from alerta.utils.response import absolute_url
 
 if TYPE_CHECKING:
@@ -51,7 +52,7 @@ def get_customers(login: str, groups: list[str]) -> list[str]:
 
 def create_token(user_id: str, name: str, login: str, provider: str, customers: list[str], scopes: list[str],
                  email: str = None, email_verified: bool = None, picture: str = None, **kwargs) -> 'Jwt':
-    now = datetime.utcnow()
+    now = utcnow()
     return Jwt(
         iss=request.url_root,
         typ='Bearer',

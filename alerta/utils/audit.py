@@ -1,13 +1,12 @@
 import json
 import uuid
-from datetime import datetime
 from typing import Any
 
 import blinker
 import requests
 from flask import Flask, g
 
-from alerta.utils.format import CustomJSONEncoder
+from alerta.utils.format import CustomJSONEncoder, utcnow
 
 audit_signals = blinker.Namespace()
 
@@ -91,7 +90,7 @@ class AuditTrail:
 
         return json.dumps({
             'id': str(uuid.uuid4()),
-            '@timestamp': datetime.utcnow(),
+            '@timestamp': utcnow(),
             'event': event,
             'category': category,
             'message': message,
