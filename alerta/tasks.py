@@ -1,5 +1,3 @@
-from typing import List, Optional
-
 from flask import g
 
 from alerta.app import create_celery_app
@@ -11,7 +9,7 @@ celery = create_celery_app()
 
 
 @celery.task
-def action_alerts(alerts: List[str], action: str, text: str, timeout: Optional[int], login: str) -> None:
+def action_alerts(alerts: list[str], action: str, text: str, timeout: int | None, login: str) -> None:
     updated = []
     errors = []
     for alert_id in alerts:

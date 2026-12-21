@@ -9,7 +9,7 @@ from alerta.utils.audit import write_audit_trail
 
 from . import WebhookBase
 
-JSON = Dict[str, Any]
+JSON = dict[str, Any]
 
 
 def send_message_reply(alert: Alert, action: str, user: str, data: JSON) -> None:

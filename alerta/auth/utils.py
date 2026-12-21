@@ -1,5 +1,5 @@
 from datetime import datetime, timedelta
-from typing import TYPE_CHECKING, Any, List, cast
+from typing import TYPE_CHECKING, Any, cast
 from urllib.parse import urljoin
 from uuid import uuid4
 
@@ -33,13 +33,13 @@ except ImportError:  # Google App Engine
     from werkzeug.security import generate_password_hash  # noqa
 
 
-def not_authorized(allowed_setting: str, groups: List[str]) -> bool:
+def not_authorized(allowed_setting: str, groups: list[str]) -> bool:
     return (current_app.config['AUTH_REQUIRED']
             and not ('*' in current_app.config[allowed_setting]
                      or set(current_app.config[allowed_setting]).intersection(set(groups))))
 
 
-def get_customers(login: str, groups: List[str]) -> List[str]:
+def get_customers(login: str, groups: list[str]) -> list[str]:
     if current_app.config['CUSTOMER_VIEWS']:
         try:
             return Customer.lookup(login, groups)
@@ -49,7 +49,7 @@ def get_customers(login: str, groups: List[str]) -> List[str]:
         return []
 
 
-def create_token(user_id: str, name: str, login: str, provider: str, customers: List[str], scopes: List[str],
+def create_token(user_id: str, name: str, login: str, provider: str, customers: list[str], scopes: list[str],
                  email: str = None, email_verified: bool = None, picture: str = None, **kwargs) -> 'Jwt':
     now = datetime.utcnow()
     return Jwt(

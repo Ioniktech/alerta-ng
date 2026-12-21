@@ -1,4 +1,4 @@
-from typing import Any, Dict
+from typing import Any
 
 import sentry_sdk
 from flask import Flask
@@ -45,7 +45,7 @@ plugins = Plugins()
 custom_webhooks = CustomWebhooks()
 
 
-def create_app(config_override: Dict[str, Any] = None, environment: str = None) -> Flask:
+def create_app(config_override: dict[str, Any] = None, environment: str = None) -> Flask:
     app = Flask(__name__)
     app.config['ENVIRONMENT'] = environment
     config.init_app(app)

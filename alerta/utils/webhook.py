@@ -1,5 +1,6 @@
+from collections.abc import Iterator
 from importlib.metadata import entry_points as _entry_points
-from typing import TYPE_CHECKING, Iterator
+from typing import TYPE_CHECKING
 
 from flask import Flask
 
@@ -23,10 +24,7 @@ class CustomWebhooks:
         self.webhooks = dict()  # type: Dict[str, WebhookBase]
 
     def register(self, app: Flask) -> None:
-        try:
-            eps = _entry_points(group='alerta.webhooks')
-        except TypeError:
-            eps = _entry_points().get('alerta.webhooks', [])
+        eps = _entry_points(group='alerta.webhooks')
         for ep in eps:
             app.logger.debug(f"Server webhook '{ep.name}' found.")
             try:

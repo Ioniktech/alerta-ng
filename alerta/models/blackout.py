@@ -1,16 +1,16 @@
 from datetime import datetime, timedelta
-from typing import Any, Dict, List, Optional, Tuple, Union
+from enum import StrEnum
+from typing import Any, Optional
 from uuid import uuid4
 
 from flask import current_app
-from strenum import StrEnum
 
 from alerta.app import db
 from alerta.database.base import Query
 from alerta.utils.format import DateTime
 from alerta.utils.response import absolute_url
 
-JSON = Dict[str, Any]
+JSON = dict[str, Any]
 
 
 class BlackoutStatus(StrEnum):
@@ -114,7 +114,7 @@ class Blackout:
         )
 
     @property
-    def serialize(self) -> Dict[str, Any]:
+    def serialize(self) -> dict[str, Any]:
         return {
             'id': self.id,
             'href': absolute_url('/blackout/' + self.id),
@@ -166,7 +166,7 @@ class Blackout:
         )
 
     @classmethod
-    def from_document(cls, doc: Dict[str, Any]) -> 'Blackout':
+    def from_document(cls, doc: dict[str, Any]) -> 'Blackout':
         return Blackout(
             id=doc.get('id', None) or doc.get('_id'),
             priority=doc.get('priority', None),
@@ -210,7 +210,7 @@ class Blackout:
         )
 
     @classmethod
-    def from_db(cls, r: Union[Dict, Tuple]) -> 'Blackout':
+    def from_db(cls, r: dict | tuple) -> 'Blackout':
         if isinstance(r, dict):
             return cls.from_document(r)
         elif isinstance(r, tuple):
@@ -222,11 +222,11 @@ class Blackout:
 
     # get a blackout
     @staticmethod
-    def find_by_id(id: str, customers: List[str] = None) -> Optional['Blackout']:
+    def find_by_id(id: str, customers: list[str] = None) -> Optional['Blackout']:
         return Blackout.from_db(db.get_blackout(id, customers))
 
     @staticmethod
-    def find_all(query: Query = None, page: int = 1, page_size: int = 1000) -> List['Blackout']:
+    def find_all(query: Query = None, page: int = 1, page_size: int = 1000) -> list['Blackout']:
         return [Blackout.from_db(blackout) for blackout in db.get_blackouts(query, page, page_size)]
 
     @staticmethod

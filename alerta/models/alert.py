@@ -3,7 +3,7 @@ import platform
 import sys
 from datetime import datetime
 from typing import Optional  # noqa
-from typing import Any, Dict, List, Tuple, Union
+from typing import Any
 from uuid import uuid4
 
 from flask import current_app, g
@@ -17,7 +17,7 @@ from alerta.utils.format import DateTime
 from alerta.utils.hooks import status_change_hook
 from alerta.utils.response import absolute_url
 
-JSON = Dict[str, Any]
+JSON = dict[str, Any]
 NoneType = type(None)
 
 
@@ -116,7 +116,7 @@ class Alert:
         )
 
     @property
-    def serialize(self) -> Dict[str, Any]:
+    def serialize(self) -> dict[str, Any]:
         return {
             'id': self.id,
             'href': absolute_url('/alert/' + self.id),
@@ -152,7 +152,7 @@ class Alert:
     def get_id(self, short: bool = False) -> str:
         return self.id[:8] if short else self.id
 
-    def get_body(self, history: bool = True) -> Dict[str, Any]:
+    def get_body(self, history: bool = True) -> dict[str, Any]:
         body = self.serialize
         body.update({
             key: DateTime.iso8601(body[key]) for key in ['createTime', 'lastReceiveTime', 'receiveTime', 'updateTime'] if body[key]
@@ -167,7 +167,7 @@ class Alert:
         )
 
     @classmethod
-    def from_document(cls, doc: Dict[str, Any]) -> 'Alert':
+    def from_document(cls, doc: dict[str, Any]) -> 'Alert':
         return Alert(
             id=doc.get('id', None) or doc.get('_id'),
             resource=doc.get('resource', None),
@@ -233,7 +233,7 @@ class Alert:
         )
 
     @classmethod
-    def from_db(cls, r: Union[Dict, Tuple]) -> 'Alert':
+    def from_db(cls, r: dict | tuple) -> 'Alert':
         if isinstance(r, dict):
             return cls.from_document(r)
         elif isinstance(r, tuple):
@@ -414,7 +414,7 @@ class Alert:
 
     # retrieve an alert
     @staticmethod
-    def find_by_id(id: str, customers: List[str] = None) -> 'Alert':
+    def find_by_id(id: str, customers: list[str] = None) -> 'Alert':
         return Alert.from_db(db.get_alert(id, customers))
 
     def is_blackout(self) -> bool:
@@ -449,19 +449,19 @@ class Alert:
         return Alert.from_db(db.set_status(self.id, status, timeout, update_time=now, history=history))
 
     # tag an alert
-    def tag(self, tags: List[str]) -> bool:
+    def tag(self, tags: list[str]) -> bool:
         return db.tag_alert(self.id, tags)
 
     # untag an alert
-    def untag(self, tags: List[str]) -> bool:
+    def untag(self, tags: list[str]) -> bool:
         return db.untag_alert(self.id, tags)
 
     # update alert tags
-    def update_tags(self, tags: List[str]) -> bool:
+    def update_tags(self, tags: list[str]) -> bool:
         return db.update_tags(self.id, list(set(tags)))
 
     # update alert attributes
-    def update_attributes(self, attributes: Dict[str, Any]) -> Dict[str, Any]:
+    def update_attributes(self, attributes: dict[str, Any]) -> dict[str, Any]:
         return db.update_attributes(self.id, self.attributes, attributes)
 
     # delete an alert
@@ -490,7 +490,7 @@ class Alert:
 
     # search alerts
     @staticmethod
-    def find_all(query: Query = None, raw_data: bool = False, history: bool = False, page: int = 1, page_size: int = 1000) -> List['Alert']:
+    def find_all(query: Query = None, raw_data: bool = False, history: bool = False, page: int = 1, page_size: int = 1000) -> list['Alert']:
         return [Alert.from_db(alert) for alert in db.get_alerts(query, raw_data, history, page, page_size)]
 
     @staticmethod
@@ -499,54 +499,54 @@ class Alert:
 
     # list alert history
     @staticmethod
-    def get_history(query: Query = None, page=1, page_size=1000) -> List[RichHistory]:
+    def get_history(query: Query = None, page=1, page_size=1000) -> list[RichHistory]:
         return [RichHistory.from_db(hist) for hist in db.get_history(query, page, page_size)]
 
     # get total count
     @staticmethod
-    def get_count(query: Query = None) -> Dict[str, Any]:
+    def get_count(query: Query = None) -> dict[str, Any]:
         return db.get_count(query)
 
     # get severity counts
     @staticmethod
-    def get_counts_by_severity(query: Query = None) -> Dict[str, Any]:
+    def get_counts_by_severity(query: Query = None) -> dict[str, Any]:
         return db.get_counts_by_severity(query)
 
     # get status counts
     @staticmethod
-    def get_counts_by_status(query: Query = None) -> Dict[str, Any]:
+    def get_counts_by_status(query: Query = None) -> dict[str, Any]:
         return db.get_counts_by_status(query)
 
     # top 10 alerts
     @staticmethod
-    def get_top10_count(query: Query = None) -> List[Dict[str, Any]]:
+    def get_top10_count(query: Query = None) -> list[dict[str, Any]]:
         return Alert.get_topn_count(query, topn=10)
 
     @staticmethod
-    def get_topn_count(query: Query = None, topn: int = 10) -> List[Dict[str, Any]]:
+    def get_topn_count(query: Query = None, topn: int = 10) -> list[dict[str, Any]]:
         return db.get_topn_count(query, topn=topn)
 
     # top 10 flapping
     @staticmethod
-    def get_top10_flapping(query: Query = None) -> List[Dict[str, Any]]:
+    def get_top10_flapping(query: Query = None) -> list[dict[str, Any]]:
         return Alert.get_topn_flapping(topn=10)
 
     @staticmethod
-    def get_topn_flapping(query: Query = None, topn: int = 10) -> List[Dict[str, Any]]:
+    def get_topn_flapping(query: Query = None, topn: int = 10) -> list[dict[str, Any]]:
         return db.get_topn_flapping(query, topn=topn)
 
     # top 10 standing
     @staticmethod
-    def get_top10_standing(query: Query = None) -> List[Dict[str, Any]]:
+    def get_top10_standing(query: Query = None) -> list[dict[str, Any]]:
         return Alert.get_topn_standing(topn=10)
 
     @staticmethod
-    def get_topn_standing(query: Query = None, topn: int = 10) -> List[Dict[str, Any]]:
+    def get_topn_standing(query: Query = None, topn: int = 10) -> list[dict[str, Any]]:
         return db.get_topn_standing(query, topn=topn)
 
     # get environments
     @staticmethod
-    def get_environments(query: Query = None, page=None, page_size=1000) -> List[str]:
+    def get_environments(query: Query = None, page=None, page_size=1000) -> list[str]:
         return db.get_environments(query, page, page_size)
 
     @staticmethod
@@ -555,17 +555,17 @@ class Alert:
 
     # get services
     @staticmethod
-    def get_services(query: Query = None) -> List[str]:
+    def get_services(query: Query = None) -> list[str]:
         return db.get_services(query)
 
     # get groups
     @staticmethod
-    def get_groups(query: Query = None) -> List[str]:
+    def get_groups(query: Query = None) -> list[str]:
         return db.get_alert_groups(query)
 
     # get tags
     @staticmethod
-    def get_tags(query: Query = None) -> List[str]:
+    def get_tags(query: Query = None) -> list[str]:
         return db.get_alert_tags(query)
 
     # add note
@@ -586,7 +586,7 @@ class Alert:
         return note
 
     # get notes for alert
-    def get_alert_notes(self, page: int = 1, page_size: int = 100) -> List['Note']:
+    def get_alert_notes(self, page: int = 1, page_size: int = 100) -> list['Note']:
         notes = db.get_alert_notes(self.id, page, page_size)
         return [Note.from_db(note) for note in notes]
 
@@ -606,7 +606,7 @@ class Alert:
         return Note.delete_by_id(note_id)
 
     @staticmethod
-    def housekeeping(expired_threshold: int, info_threshold: int) -> Tuple[List['Alert'], List['Alert'], List['Alert']]:
+    def housekeeping(expired_threshold: int, info_threshold: int) -> tuple[list['Alert'], list['Alert'], list['Alert']]:
         return (
             [Alert.from_db(alert) for alert in db.get_expired(expired_threshold, info_threshold)],
             [Alert.from_db(alert) for alert in db.get_unshelve()],

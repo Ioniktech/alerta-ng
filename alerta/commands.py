@@ -1,6 +1,6 @@
 import sys
 from datetime import datetime, timedelta
-from typing import Any, Dict
+from typing import Any
 
 import click
 from flask import Flask, current_app
@@ -14,7 +14,7 @@ from alerta.models.user import User
 from alerta.version import __version__
 
 
-def _create_app(config_override: Dict[str, Any] = None, environment: str = None) -> Flask:
+def _create_app(config_override: dict[str, Any] = None, environment: str = None) -> Flask:
     app = Flask(__name__)
     app.config['ENVIRONMENT'] = environment
     config.init_app(app)

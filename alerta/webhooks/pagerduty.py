@@ -1,4 +1,4 @@
-from typing import Any, Dict, Tuple
+from typing import Any
 
 from flask import g, jsonify
 
@@ -7,10 +7,10 @@ from alerta.models.alert import Alert
 
 from . import WebhookBase
 
-JSON = Dict[str, Any]
+JSON = dict[str, Any]
 
 
-def parse_pagerduty(message: JSON) -> Tuple[str, str, str]:
+def parse_pagerduty(message: JSON) -> tuple[str, str, str]:
 
     try:
         incident_key = message['data']['incident']['incident_key']
