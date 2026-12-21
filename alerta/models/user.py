@@ -1,4 +1,3 @@
-from datetime import datetime
 from enum import StrEnum
 from typing import Any, Optional
 from uuid import uuid4
@@ -9,6 +8,7 @@ from alerta.app import db
 from alerta.auth import utils
 from alerta.database.base import Query
 from alerta.models.group import Group
+from alerta.utils.format import utcnow
 from alerta.utils.response import absolute_url
 
 JSON = dict[str, Any]
@@ -38,10 +38,10 @@ class User:
         self.status = kwargs.get('status', None) or UserStatus.Active
         self.roles = current_app.config['ADMIN_ROLES'] if self.email and self.email in current_app.config['ADMIN_USERS'] else roles
         self.attributes = kwargs.get('attributes', None) or dict()
-        self.create_time = kwargs.get('create_time', None) or datetime.utcnow()
+        self.create_time = kwargs.get('create_time', None) or utcnow()
         self.last_login = kwargs.get('last_login', None)
         self.text = text or ''
-        self.update_time = kwargs.get('update_time', None) or datetime.utcnow()
+        self.update_time = kwargs.get('update_time', None) or utcnow()
         self.email_verified = kwargs.get('email_verified', False)
 
     @property

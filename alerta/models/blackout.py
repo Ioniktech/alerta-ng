@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta
+from datetime import timedelta
 from enum import StrEnum
 from typing import Any, Optional
 from uuid import uuid4
@@ -7,7 +7,7 @@ from flask import current_app
 
 from alerta.app import db
 from alerta.database.base import Query
-from alerta.utils.format import DateTime
+from alerta.utils.format import DateTime, utcnow
 from alerta.utils.response import absolute_url
 
 JSON = dict[str, Any]
@@ -34,7 +34,7 @@ class Blackout:
         if kwargs.get('origin') == '':
             raise ValueError('origin can not be an empty string')
 
-        start_time = kwargs.get('start_time', None) or datetime.utcnow()
+        start_time = kwargs.get('start_time', None) or utcnow()
         if kwargs.get('end_time', None):
             end_time = kwargs['end_time']
             duration = int((end_time - start_time).total_seconds())
@@ -57,7 +57,7 @@ class Blackout:
         self.remaining = kwargs.get('remaining', duration)
 
         self.user = kwargs.get('user', None)
-        self.create_time = kwargs['create_time'] if 'create_time' in kwargs else datetime.utcnow()
+        self.create_time = kwargs['create_time'] if 'create_time' in kwargs else utcnow()
         self.text = kwargs.get('text', None)
 
         if self.environment:
@@ -81,7 +81,7 @@ class Blackout:
 
     @property
     def status(self):
-        now = datetime.utcnow()
+        now = utcnow()
         if self.start_time <= now < self.end_time:
             return BlackoutStatus.Active
         if self.start_time > now:

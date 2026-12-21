@@ -1,4 +1,3 @@
-from datetime import datetime
 from typing import Any, Optional
 from uuid import uuid4
 
@@ -7,7 +6,7 @@ from flask import g
 from alerta.app import db
 from alerta.database.base import Query
 from alerta.models.enums import NoteType
-from alerta.utils.format import DateTime
+from alerta.utils.format import DateTime, utcnow
 from alerta.utils.response import absolute_url
 
 JSON = dict[str, Any]
@@ -22,7 +21,7 @@ class Note:
         self.user = user
         self.note_type = note_type
         self.attributes = kwargs.get('attributes', None) or dict()
-        self.create_time = kwargs['create_time'] if 'create_time' in kwargs else datetime.utcnow()
+        self.create_time = kwargs['create_time'] if 'create_time' in kwargs else utcnow()
         self.update_time = kwargs.get('update_time')
         self.alert = kwargs.get('alert')
         self.customer = kwargs.get('customer')

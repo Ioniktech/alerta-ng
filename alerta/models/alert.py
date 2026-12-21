@@ -13,7 +13,7 @@ from alerta.database.base import Query
 from alerta.models.enums import ChangeType
 from alerta.models.history import History, RichHistory
 from alerta.models.note import Note
-from alerta.utils.format import DateTime
+from alerta.utils.format import DateTime, utcnow
 from alerta.utils.hooks import status_change_hook
 from alerta.utils.response import absolute_url
 
@@ -63,7 +63,7 @@ class Alert:
         self.attributes = kwargs.get('attributes', None) or dict()
         self.origin = kwargs.get('origin', None) or f'{os.path.basename(sys.argv[0])}/{platform.uname()[1]}'
         self.event_type = kwargs.get('event_type', kwargs.get('type', None)) or 'exceptionAlert'
-        self.create_time = kwargs.get('create_time', None) or datetime.utcnow()
+        self.create_time = kwargs.get('create_time', None) or utcnow()
         self.timeout = timeout
         self.raw_data = kwargs.get('raw_data', None)
         self.customer = kwargs.get('customer', None)
@@ -72,7 +72,7 @@ class Alert:
         self.repeat = kwargs.get('repeat', None)
         self.previous_severity = kwargs.get('previous_severity', None)
         self.trend_indication = kwargs.get('trend_indication', None)
-        self.receive_time = kwargs.get('receive_time', None) or datetime.utcnow()
+        self.receive_time = kwargs.get('receive_time', None) or utcnow()
         self.last_receive_id = kwargs.get('last_receive_id', None)
         self.last_receive_time = kwargs.get('last_receive_time', None)
         self.update_time = kwargs.get('update_time', None)
@@ -283,7 +283,7 @@ class Alert:
 
     # de-duplicate an alert
     def deduplicate(self, duplicate_of) -> 'Alert':
-        now = datetime.utcnow()
+        now = utcnow()
 
         status, previous_value, previous_status, _ = self._get_hist_info()
 
@@ -336,7 +336,7 @@ class Alert:
 
     # correlate an alert
     def update(self, correlate_with) -> 'Alert':
-        now = datetime.utcnow()
+        now = utcnow()
 
         self.previous_severity = db.get_severity(self)
         self.trend_indication = alarm_model.trend(self.previous_severity, self.severity)
@@ -380,7 +380,7 @@ class Alert:
 
     # create an alert
     def create(self) -> 'Alert':
-        now = datetime.utcnow()
+        now = utcnow()
 
         trend_indication = alarm_model.trend(alarm_model.DEFAULT_PREVIOUS_SEVERITY, self.severity)
 
@@ -431,7 +431,7 @@ class Alert:
 
     # set alert status
     def set_status(self, status: str, text: str = '', timeout: int = None) -> 'Alert':
-        now = datetime.utcnow()
+        now = utcnow()
 
         timeout = timeout or current_app.config['ALERT_TIMEOUT']
         history = History(
@@ -579,7 +579,7 @@ class Alert:
             value=self.value,
             text=text,
             change_type=ChangeType.note,
-            update_time=datetime.utcnow(),
+            update_time=utcnow(),
             user=g.login
         )
         db.add_history(self.id, history)
@@ -599,7 +599,7 @@ class Alert:
             value=self.value,
             text='note dismissed',
             change_type=ChangeType.dismiss,
-            update_time=datetime.utcnow(),
+            update_time=utcnow(),
             user=g.login
         )
         db.add_history(self.id, history)
@@ -614,7 +614,7 @@ class Alert:
         )
 
     def from_status(self, status: str, text: str = '', timeout: int = None) -> 'Alert':
-        now = datetime.utcnow()
+        now = utcnow()
 
         self.timeout = timeout or current_app.config['ALERT_TIMEOUT']
         history = [History(
@@ -642,7 +642,7 @@ class Alert:
         )
 
     def from_action(self, action: str, text: str = '', timeout: int = None) -> 'Alert':
-        now = datetime.utcnow()
+        now = utcnow()
 
         status, _, previous_status, previous_timeout = self._get_hist_info(action)
 

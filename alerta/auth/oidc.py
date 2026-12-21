@@ -1,5 +1,5 @@
 import json
-from datetime import datetime, timedelta
+from datetime import timedelta
 from uuid import uuid4
 
 import jwt
@@ -13,6 +13,7 @@ from alerta.exceptions import ApiError
 from alerta.models.permission import Permission
 from alerta.models.user import User
 from alerta.utils.audit import auth_audit_trail
+from alerta.utils.format import utcnow
 
 from . import auth
 
@@ -96,7 +97,7 @@ def openid():
         data['client_secret'] = current_app.config['OAUTH2_CLIENT_SECRET']
         r = requests.post(token_endpoint, data)
     elif preferred_token_auth_method == 'client_secret_jwt':
-        now = datetime.utcnow()
+        now = utcnow()
         payload = dict(
             iss=request.json['clientId'],
             sub=request.json['clientId'],

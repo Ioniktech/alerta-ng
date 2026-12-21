@@ -1,4 +1,3 @@
-import datetime
 import os
 import time
 
@@ -16,6 +15,7 @@ from alerta.models.metrics import Counter, Gauge, Timer
 from alerta.models.switch import Switch, SwitchState
 from alerta.utils.api import process_action
 from alerta.utils.audit import write_audit_trail
+from alerta.utils.format import utcnow
 from alerta.version import __version__
 
 from . import mgmt
@@ -144,7 +144,7 @@ def health_check():
     try:
         heartbeats = Heartbeat.find_all()
         for heartbeat in heartbeats:
-            delta = datetime.datetime.utcnow() - heartbeat.receive_time
+            delta = utcnow() - heartbeat.receive_time
             threshold = int(heartbeat.timeout) * 4
             if delta.seconds > threshold:
                 return f'HEARTBEAT_STALE: {heartbeat.origin}', 503

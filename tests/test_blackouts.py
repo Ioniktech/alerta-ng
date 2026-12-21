@@ -8,7 +8,7 @@ from alerta.app import create_app, db, plugins
 from alerta.exceptions import BlackoutPeriod
 from alerta.models.key import ApiKey
 from alerta.plugins import PluginBase
-from alerta.utils.format import DateTime
+from alerta.utils.format import DateTime, utcnow
 
 
 class BlackoutsTestCase(unittest.TestCase):
@@ -685,7 +685,7 @@ class BlackoutsTestCase(unittest.TestCase):
         }
 
         # create new blackout with end time 1 second in the future
-        three_second_from_now = datetime.utcnow() + timedelta(seconds=3)
+        three_second_from_now = utcnow() + timedelta(seconds=3)
         blackout = {
             'environment': 'Production',
             'service': ['Core'],

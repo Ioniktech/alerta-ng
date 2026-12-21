@@ -9,6 +9,15 @@ from flask.json.provider import JSONProvider
 dt = datetime.datetime
 
 
+def utcnow() -> dt:
+    """Naive UTC 'now', matching what the databases store and what the API serialises.
+
+    Both backends store and return naive UTC datetimes, so an aware value
+    would raise TypeError when compared with or subtracted from one of them.
+    """
+    return datetime.datetime.now(datetime.UTC).replace(tzinfo=None)
+
+
 class AlertaJsonProvider(JSONProvider):
     """JSON Provider for Flask app to use CustomJSONEncoder."""
 

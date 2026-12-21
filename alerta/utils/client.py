@@ -10,6 +10,7 @@ from requests.auth import AuthBase, HTTPBasicAuth
 from requests_hawk import HawkAuth
 
 from alerta.utils.collections import merge
+from alerta.utils.format import utcnow
 
 
 class Client:
@@ -41,7 +42,7 @@ class Client:
             'attributes': kwargs.get('attributes', None) or dict(),
             'origin': kwargs.get('origin'),
             'type': kwargs.get('type'),
-            'createTime': datetime.datetime.utcnow(),
+            'createTime': utcnow(),
             'timeout': kwargs.get('timeout'),
             'rawData': kwargs.get('raw_data'),
             'customer': kwargs.get('customer')

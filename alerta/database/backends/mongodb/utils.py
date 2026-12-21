@@ -1,7 +1,6 @@
 import json
 import re
 from collections import namedtuple
-from datetime import datetime
 from typing import Any, Dict, List  # noqa
 
 import pytz
@@ -11,7 +10,7 @@ from werkzeug.datastructures import ImmutableMultiDict, MultiDict
 from alerta.exceptions import ApiError
 from alerta.models.blackout import BlackoutStatus
 from alerta.models.key import ApiKeyStatus
-from alerta.utils.format import DateTime
+from alerta.utils.format import DateTime, utcnow
 
 from .queryparser import QueryParser
 
@@ -248,11 +247,11 @@ class Blackouts(QueryBuilder):
         if status:
             query['$or'] = list()
             if BlackoutStatus.Active in status:
-                query['$or'].append({'$and': [{'startTime': {'$lte': datetime.utcnow()}}, {'endTime': {'$gt': datetime.utcnow()}}]})
+                query['$or'].append({'$and': [{'startTime': {'$lte': utcnow()}}, {'endTime': {'$gt': utcnow()}}]})
             if BlackoutStatus.Pending in status:
-                query['$or'].append({'startTime': {'$gt': datetime.utcnow()}})
+                query['$or'].append({'startTime': {'$gt': utcnow()}})
             if BlackoutStatus.Expired in status:
-                query['$or'].append({'endTime': {'$lte': datetime.utcnow()}})
+                query['$or'].append({'endTime': {'$lte': utcnow()}})
 
         # filter, sort-by, group-by
         query = QueryBuilder.filter_query(params, Blackouts.VALID_PARAMS, query)
@@ -343,9 +342,9 @@ class ApiKeys(QueryBuilder):
         if status:
             query['$or'] = list()
             if ApiKeyStatus.Active in status:
-                query['$or'].append({'expireTime': {'$gte': datetime.utcnow()}})
+                query['$or'].append({'expireTime': {'$gte': utcnow()}})
             if ApiKeyStatus.Expired in status:
-                query['$or'].append({'expireTime': {'$lt': datetime.utcnow()}})
+                query['$or'].append({'expireTime': {'$lt': utcnow()}})
 
         # filter, sort-by, group-by
         query = QueryBuilder.filter_query(params, ApiKeys.VALID_PARAMS, query)
